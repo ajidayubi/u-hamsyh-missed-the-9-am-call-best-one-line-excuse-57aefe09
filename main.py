@@ -28,6 +28,12 @@ Candidates considered and dropped:
 The chosen line is fixed and deterministic: the program writes the
 same text on every run, to MAKEFUN_OUTPUT_DIR/entry.txt when that
 variable is set and to /output/entry.txt otherwise.
+
+Revision after the first run from /tmp: the output measured 95
+characters, comfortably inside the gate, so the wording stayed and
+the guards below were tightened instead. The entry must now prove
+it is a single non-empty line before anything is written, which
+keeps a future wording tweak from silently breaking the gate.
 """
 import os
 
@@ -39,7 +45,9 @@ ENTRY = (
 
 def main() -> None:
     assert 1 <= len(ENTRY) <= 120, len(ENTRY)
-    assert ENTRY.strip() and "\n" not in ENTRY
+    assert ENTRY == ENTRY.strip() and ENTRY
+    assert "\n" not in ENTRY and "\r" not in ENTRY
+    assert ENTRY.endswith("."), "the punchline closes the line"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
